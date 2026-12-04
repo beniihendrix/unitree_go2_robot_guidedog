@@ -25,10 +25,13 @@ class StartupCheck(Node):
             raise ValueError('timeout_sec must be positive and finite')
         self.deadline = time.monotonic() + timeout
         self.map_ready = False
-        if self.stage == 'slam':
+        if self.stage in ('slam', 'saved'):
             # Subscribe before SLAM starts; accept periodic maps from either QoS profile.
             qos = QoSProfile(depth=1, reliability=ReliabilityPolicy.BEST_EFFORT,
                              durability=DurabilityPolicy.VOLATILE)
+            if self.stage == 'saved':
+                qos = QoSProfile(depth=1, reliability=ReliabilityPolicy.RELIABLE,
+                                 durability=DurabilityPolicy.TRANSIENT_LOCAL)
             self.map_sub = self.create_subscription(OccupancyGrid, '/map', self.on_map, qos)
             self.tf_buffer = Buffer(node=self)
             self.tf_listener = TransformListener(self.tf_buffer, self)
@@ -58,12 +61,12 @@ class StartupCheck(Node):
         return future.result()
 
     def run(self):
-        if self.stage == 'slam':
+        if self.stage in ('slam', 'saved'):
             self.wait_until(lambda: self.get_clock().now().nanoseconds > 0, '/clock')
             self.wait_until(lambda: self.map_ready, 'nonempty /map')
             self.wait_until(lambda: self.tf_buffer.can_transform('map', 'base_link', Time()),
                             'map -> base_link TF')
-            self.get_logger().info('SLAM ready.')
+            self.get_logger().info('Map and localization ready.')
             return
 
         # Action discovery alone does not mean lifecycle nodes are active.

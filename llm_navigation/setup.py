@@ -10,6 +10,9 @@ setup(
         ('share/ament_index/resource_index/packages', ['resource/' + package_name]),
         ('share/' + package_name, ['package.xml']),
         ('share/' + package_name + '/launch', glob('launch/*.launch.py')),
+        ('share/' + package_name + '/maps', glob('maps/*')),
+        ('share/' + package_name + '/config', glob('config/*.yaml')),
+        ('share/' + package_name + '/tools', glob('tools/*.py')),
     ],
     install_requires=['setuptools'],
     zip_safe=True,
@@ -19,5 +22,7 @@ setup(
     license='TODO',
     entry_points={'console_scripts': [
         'startup_check = llm_navigation.startup_check:main',
+        'navigate = llm_navigation.navigation_client:main',
+        'dialogue = llm_navigation.llm_node:main',
     ]},
 )
