@@ -2,3 +2,19 @@
 # Python generated files
 __pycache__/
 *.py[cod]
+
+# Python generated files
+__pycache__/
+*.py[cod]
+.venv/
+.env
+
+# ROS2 generated files
+build/
+install/
+log/
+
+# LLM weights and cache
+*.gguf
+*.safetensors
+.cache/
